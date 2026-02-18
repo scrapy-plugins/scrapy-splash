@@ -12,7 +12,7 @@ from warnings import warn
 from scrapy.dupefilters import RFPDupeFilter
 
 from scrapy.utils.python import to_bytes
-from scrapy.utils.url import canonicalize_url
+from w3lib.url import canonicalize_url
 from scrapy.utils.request import RequestFingerprinterProtocol
 
 from .utils import dict_hash
@@ -21,9 +21,7 @@ from .utils import dict_hash
 _deprecated_fingerprint_cache = WeakKeyDictionary()
 
 
-def _serialize_headers(
-    headers, request
-):
+def _serialize_headers(headers, request):
     for header in headers:
         if header in request.headers:
             yield header
@@ -90,26 +88,26 @@ def request_fingerprint(
 
 
 def splash_request_fingerprint(request, include_headers=None):
-    """ Request fingerprint which takes 'splash' meta key into account """
+    """Request fingerprint which takes 'splash' meta key into account"""
     warn(
         (
             "scrapy_splash.splash_request_fingerprint is deprecated. Set "
             "the REQUEST_FINGERPRINTER_CLASS Scrapy setting to "
-            "\"scrapy_splash.SplashRequestFingerprinter\" instead."
+            '"scrapy_splash.SplashRequestFingerprinter" instead.'
         ),
         DeprecationWarning,
         stacklevel=2,
     )
 
     fp = request_fingerprint(request, include_headers=include_headers)
-    if 'splash' not in request.meta:
+    if "splash" not in request.meta:
         return fp
 
-    splash_options = deepcopy(request.meta['splash'])
-    args = splash_options.setdefault('args', {})
+    splash_options = deepcopy(request.meta["splash"])
+    args = splash_options.setdefault("args", {})
 
-    if 'url' in args:
-        args['url'] = canonicalize_url(args['url'], keep_fragments=True)
+    if "url" in args:
+        args["url"] = canonicalize_url(args["url"], keep_fragments=True)
 
     return dict_hash(splash_options, fp)
 
@@ -121,17 +119,17 @@ class SplashAwareDupeFilter(RFPDupeFilter):
     """
 
     def __init__(
-            self,
-            path: str | None = None,
-            debug: bool = False,
-            *,
-            fingerprinter: RequestFingerprinterProtocol | None = None
+        self,
+        path: str | None = None,
+        debug: bool = False,
+        *,
+        fingerprinter: RequestFingerprinterProtocol | None = None,
     ):
         warn(
             (
                 "SplashAwareDupeFilter is deprecated. Set "
                 "the REQUEST_FINGERPRINTER_CLASS Scrapy setting to "
-                "\"scrapy_splash.SplashRequestFingerprinter\" instead."
+                '"scrapy_splash.SplashRequestFingerprinter" instead.'
             ),
             DeprecationWarning,
             stacklevel=2,
